@@ -10,6 +10,10 @@ A macOS menu bar app for typing emoji by shortcode in any app. Type the trigger 
 
 Typing a space or punctuation, clicking, using a Cmd or Ctrl shortcut, or switching apps also closes the list.
 
+The list matches shortcodes, keywords and words in each emoji's full name, so `:::face` finds 😀 "grinning face".
+
+Can't remember the shortcode at all? Choose **Search Emoji…** from the menu bar icon. Search by any words, like `cat heart`, or leave the search empty to browse everything. Return or a double-click types the emoji into the app you were using, and Esc closes the window.
+
 ## Build
 
 Requires macOS 14 or later and Xcode.

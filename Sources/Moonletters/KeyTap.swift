@@ -164,6 +164,11 @@ final class KeyTap {
         }
     }
 
+    // Types text into the frontmost app
+    func type(_ text: String) {
+        Self.post(keyCode: CGKeyCode(kVK_ANSI_A), text: text)
+    }
+
     private static func post(keyCode: CGKeyCode, text: String? = nil) {
         for keyDown in [true, false] {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: keyDown)!

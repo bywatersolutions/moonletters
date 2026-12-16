@@ -46,4 +46,22 @@ final class EmojiIndexTests: XCTestCase {
         XCTAssertEqual(index.search("zzzqqq"), [])
         XCTAssertEqual(index.search(""), [])
     }
+
+    func testNameWordMatch() {
+        // No alias or tag of "grinning face" mentions a face
+        XCTAssertTrue(index.search("face", limit: .max).contains(Match(emoji: "😀", shortcode: "grinning")))
+    }
+
+    func testEveryQueryWordMustMatch() {
+        XCTAssertEqual(Set(index.search("smiling cat", limit: .max).map(\.shortcode)), ["smile_cat", "heart_eyes_cat"])
+    }
+
+    func testName() {
+        XCTAssertEqual(index.name(of: "😀"), "grinning face")
+    }
+
+    func testAllKeepsDataOrder() {
+        XCTAssertEqual(index.all.count, 1870)
+        XCTAssertEqual(index.all.first, Match(emoji: "😀", shortcode: "grinning"))
+    }
 }

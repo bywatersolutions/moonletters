@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     private var statusItem: NSStatusItem!
     private var keyTap: KeyTap!
+    private var searchWindow: SearchWindow!
     private var trigger = AppDelegate.defaultTrigger
     private let triggerLabel = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
@@ -15,10 +16,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         trigger = UserDefaults.standard.string(forKey: "trigger").flatMap { $0.isEmpty ? nil : $0 } ?? Self.defaultTrigger
         let index = try! EmojiIndex(contentsOf: Bundle.main.url(forResource: "emoji", withExtension: "json")!)
         keyTap = KeyTap(trigger: trigger, index: index)
+        searchWindow = SearchWindow(index: index) { [weak self] emoji in self?.typeIntoPreviousApp(emoji) }
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "face.smiling", accessibilityDescription: "Moonletters")
         let menu = NSMenu()
+        let search = NSMenuItem(title: "Search Emoji…", action: #selector(showSearch), keyEquivalent: "")
+        search.target = self
+        menu.addItem(search)
+        menu.addItem(.separator())
         triggerLabel.title = "Trigger: \(trigger)"
         menu.addItem(triggerLabel)
         let changeTrigger = NSMenuItem(title: "Change Trigger…", action: #selector(changeTrigger), keyEquivalent: "")
@@ -97,6 +103,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         trigger = newTrigger
         triggerLabel.title = "Trigger: \(trigger)"
         keyTap.setTrigger(trigger)
+    }
+
+    @objc private func showSearch() {
+        searchWindow.show()
+    }
+
+    // The search window has just handed the keyboard back, so wait for that app to be in front before typing
+    private func typeIntoPreviousApp(_ emoji: String) {
+        let giveUp = Date().addingTimeInterval(1)
+        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { timer in
+            MainActor.assumeIsolated {
+                if NSWorkspace.shared.frontmostApplication != NSRunningApplication.current {
+                    timer.invalidate()
+                    self.keyTap.type(emoji)
+                } else if Date() > giveUp {
+                    timer.invalidate()
+                }
+            }
+        }
     }
 
     // The event tap needs Accessibility permission, so prompt once and start as soon as it is granted
