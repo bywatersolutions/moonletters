@@ -44,11 +44,13 @@ Password fields hide keystrokes from all apps, so the list never appears there.
 
 ## Changing the trigger
 
+Choose **Change Trigger…** from the menu bar icon. The new trigger works right away. **Use Default** returns to `:::`.
+
+It's stored in the `trigger` setting, so this works too, followed by quitting Moonletters from its menu bar icon and opening it again:
+
 ```sh
 defaults write com.kylemhall.Moonletters trigger ';;'
 ```
-
-Then quit Moonletters from its menu bar icon and open it again. `defaults delete com.kylemhall.Moonletters trigger` returns to `:::`.
 
 ## Emoji data
 

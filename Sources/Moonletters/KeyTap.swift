@@ -25,6 +25,11 @@ final class KeyTap {
         }
     }
 
+    func setTrigger(_ trigger: String) {
+        cancel()
+        tracker = TriggerTracker(trigger: trigger)
+    }
+
     func start() {
         let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
             | CGEventMask(1 << CGEventType.leftMouseDown.rawValue)
@@ -61,6 +66,8 @@ final class KeyTap {
             return false
         }
         if event.getIntegerValueField(.eventSourceUserData) == Self.syntheticMarker { return false }
+        // Typing in our own windows, like the trigger dialog, is never a trigger
+        if NSApp.isActive { return false }
 
         let keyCode = Int(event.getIntegerValueField(.keyboardEventKeycode))
         if popup.isVisible {

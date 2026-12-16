@@ -4,18 +4,26 @@ import ServiceManagement
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
+    private static let defaultTrigger = ":::"
+
     private var statusItem: NSStatusItem!
     private var keyTap: KeyTap!
+    private var trigger = AppDelegate.defaultTrigger
+    private let triggerLabel = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let trigger = UserDefaults.standard.string(forKey: "trigger").flatMap { $0.isEmpty ? nil : $0 } ?? ":::"
+        trigger = UserDefaults.standard.string(forKey: "trigger").flatMap { $0.isEmpty ? nil : $0 } ?? Self.defaultTrigger
         let index = try! EmojiIndex(contentsOf: Bundle.main.url(forResource: "emoji", withExtension: "json")!)
         keyTap = KeyTap(trigger: trigger, index: index)
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "face.smiling", accessibilityDescription: "Moonletters")
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "Trigger: \(trigger)", action: nil, keyEquivalent: ""))
+        triggerLabel.title = "Trigger: \(trigger)"
+        menu.addItem(triggerLabel)
+        let changeTrigger = NSMenuItem(title: "Change Trigger…", action: #selector(changeTrigger), keyEquivalent: "")
+        changeTrigger.target = self
+        menu.addItem(changeTrigger)
         menu.addItem(.separator())
         let launchAtLogin = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
         launchAtLogin.target = self
@@ -50,6 +58,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if service.status == .requiresApproval {
             SMAppService.openSystemSettingsLoginItems()
         }
+    }
+
+    @objc private func changeTrigger() {
+        let field = NSTextField(string: trigger)
+        field.frame = NSRect(x: 0, y: 0, width: 220, height: 24)
+        let alert = NSAlert()
+        alert.messageText = "Change Trigger"
+        alert.informativeText = "Type this, then a few letters, to open the emoji list. Punctuation you rarely type works best, like ::: or ;;"
+        alert.accessoryView = field
+        alert.addButton(withTitle: "Save")
+        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "Use Default")
+        alert.window.initialFirstResponder = field
+
+        NSApp.activate()
+        let response = alert.runModal()
+        // Hand the keyboard back to the app that was in use
+        NSApp.hide(nil)
+
+        var newTrigger: String
+        switch response {
+        case .alertFirstButtonReturn:
+            newTrigger = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        case .alertThirdButtonReturn:
+            newTrigger = Self.defaultTrigger
+        default:
+            return
+        }
+        if newTrigger.isEmpty { newTrigger = Self.defaultTrigger }
+
+        // Store nothing for the default, the same as "defaults delete"
+        if newTrigger == Self.defaultTrigger {
+            UserDefaults.standard.removeObject(forKey: "trigger")
+        } else {
+            UserDefaults.standard.set(newTrigger, forKey: "trigger")
+        }
+        trigger = newTrigger
+        triggerLabel.title = "Trigger: \(trigger)"
+        keyTap.setTrigger(trigger)
     }
 
     // The event tap needs Accessibility permission, so prompt once and start as soon as it is granted
