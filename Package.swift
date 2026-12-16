@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "MoonlettersCore"),
+        .executableTarget(name: "Moonletters", dependencies: ["MoonlettersCore"]),
         .testTarget(name: "MoonlettersTests", dependencies: ["MoonlettersCore"]),
     ]
 )

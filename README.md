@@ -1,0 +1,43 @@
+# Moonletters
+
+A macOS menu bar app for typing emoji by shortcode in any app. Type the trigger (`:::` by default) and a few letters, and a list of matching emoji appears by the caret, Slack style.
+
+| Key | Action |
+|---|---|
+| Up / Down | Move the selection |
+| Return or Tab | Replace what you typed with the selected emoji |
+| Esc | Close the list and leave your text alone |
+
+Typing a space or punctuation, clicking, using a Cmd or Ctrl shortcut, or switching apps also closes the list.
+
+## Build
+
+Requires macOS 14 or later and Xcode.
+
+```sh
+make test      # unit tests
+make run       # build build/Moonletters.app and launch it
+make install   # copy it to /Applications and launch it
+```
+
+The app is signed with the ByWater Developer ID by default, so the Accessibility grant survives rebuilds. Pass `SIGN_IDENTITY=-` to sign ad hoc instead, which means granting Accessibility again after every build.
+
+Build from a normal terminal such as Ghostty. A shell started from a browser (TermTabs) quarantines every file it writes, and macOS then refuses to run the freshly built binaries.
+
+## Permissions
+
+On first launch, macOS asks for Accessibility permission (System Settings > Privacy & Security > Accessibility). Moonletters needs it to see what you type and to read the caret position. It starts working as soon as the permission is granted, no relaunch needed.
+
+Password fields hide keystrokes from all apps, so the list never appears there.
+
+## Changing the trigger
+
+```sh
+defaults write com.kylemhall.Moonletters trigger ';;'
+```
+
+Then quit Moonletters from its menu bar icon and open it again. `defaults delete com.kylemhall.Moonletters trigger` returns to `:::`.
+
+## Emoji data
+
+Shortcodes and tags come from [gemoji](https://github.com/github/gemoji) (`Resources/emoji.json`, MIT license in `Resources/GEMOJI_LICENSE`).
