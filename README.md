@@ -24,6 +24,18 @@ The app is signed with the ByWater Developer ID by default, so the Accessibility
 
 Build from a normal terminal such as Ghostty. A shell started from a browser (TermTabs) quarantines every file it writes, and macOS then refuses to run the freshly built binaries.
 
+## Release
+
+`make notarize` builds the app, sends it to Apple for notarization, staples the ticket, and leaves `build/Moonletters-<version>.zip` ready to share. The version comes from `CFBundleShortVersionString` in `Info.plist`.
+
+It needs notarization credentials in your keychain, stored once:
+
+```sh
+xcrun notarytool store-credentials bywater-notary --apple-id <apple id> --team-id 46LCYCHVHM
+```
+
+It prompts for an app-specific password (create one at account.apple.com under Sign-In and Security). Pass `NOTARY_PROFILE=<name>` to use a different stored profile.
+
 ## Permissions
 
 On first launch, macOS asks for Accessibility permission (System Settings > Privacy & Security > Accessibility). Moonletters needs it to see what you type and to read the caret position. It starts working as soon as the permission is granted, no relaunch needed.
