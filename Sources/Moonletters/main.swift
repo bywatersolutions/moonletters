@@ -1,8 +1,9 @@
 import AppKit
 import MoonlettersCore
+import ServiceManagement
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var statusItem: NSStatusItem!
     private var keyTap: KeyTap!
 
@@ -16,10 +17,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Trigger: \(trigger)", action: nil, keyEquivalent: ""))
         menu.addItem(.separator())
+        let launchAtLogin = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+        launchAtLogin.target = self
+        menu.addItem(launchAtLogin)
         menu.addItem(NSMenuItem(title: "Quit Moonletters", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
 
         startWhenTrusted()
+    }
+
+    // Read the state each time the menu opens, since it can also be changed in System Settings > General > Login Items
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(toggleLaunchAtLogin) {
+            menuItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        }
+        return true
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else if service.status != .requiresApproval {
+                try service.register()
+            }
+        } catch {
+            NSApp.activate()
+            NSAlert(error: error).runModal()
+        }
+        // Turned off in System Settings, so it can only be turned back on there
+        if service.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+        }
     }
 
     // The event tap needs Accessibility permission, so prompt once and start as soon as it is granted
