@@ -48,7 +48,7 @@ On first launch, macOS asks for Accessibility permission (System Settings > Priv
 
 Password fields hide keystrokes from all apps, so the list never appears there.
 
-Firefox only reports its text fields and caret over Accessibility once an assistive app asks it to, so Moonletters asks whenever Firefox comes to the front, the way VoiceOver does. That uses a little more memory in Firefox until it restarts. Apps that never report the caret, like Ghostty, get the list by the mouse pointer instead.
+Firefox and Chrome only report their text fields and caret over Accessibility once an assistive app asks them to, so Moonletters asks whenever one comes to the front, the way VoiceOver does. That uses a little more memory in the browser until it restarts. Apps that never report the caret's position on screen, like Ghostty and Terminal, get the list by the mouse pointer instead.
 
 ## Changing the trigger
 

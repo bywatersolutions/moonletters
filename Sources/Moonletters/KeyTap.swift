@@ -30,10 +30,14 @@ final class KeyTap {
         }
     }
 
-    // Firefox only shows other apps its text fields, and where their caret is, after an assistive app asks for
-    // its enhanced interface the way VoiceOver does. That takes it a moment, so ask as soon as it comes to the front.
+    // Bundle id prefixes of Firefox and Chrome
+    private static let enhancedInterfaceApps = ["org.mozilla.", "com.google.Chrome"]
+
+    // Firefox and Chrome only show other apps their text fields, and where the caret is, after an assistive app asks
+    // for their enhanced interface the way VoiceOver does. That takes a moment, so ask as soon as one comes to the front.
     private static func exposeTextFields(of app: NSRunningApplication?) {
-        guard let app, app.bundleIdentifier?.hasPrefix("org.mozilla.") == true else { return }
+        guard let app, let bundleID = app.bundleIdentifier, enhancedInterfaceApps.contains(where: bundleID.hasPrefix)
+        else { return }
         let element = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(element, 0.25)
         AXUIElementSetAttributeValue(element, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
