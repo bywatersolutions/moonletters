@@ -1,6 +1,6 @@
 # Moonletters
 
-A macOS menu bar app for typing emoji by shortcode in any app. Type the trigger (`:::` by default) and a few letters, and a list of matching emoji appears by the caret, Slack style.
+A macOS menu bar app for typing emoji by shortcode in any app. Type the trigger (`:::` by default) and a list of emoji appears by the caret, Slack style. Keep typing to narrow it down.
 
 | Key | Action |
 |---|---|
@@ -9,6 +9,8 @@ A macOS menu bar app for typing emoji by shortcode in any app. Type the trigger 
 | Esc | Close the list and leave your text alone |
 
 Typing a space or punctuation, clicking, using a Cmd or Ctrl shortcut, or switching apps also closes the list.
+
+Right after the trigger, before any letters, Return and Tab only insert an emoji if you've moved the selection with the arrows, so a line that ends in `:::`, like a Markdown fence, still works.
 
 The list matches shortcodes, keywords and words in each emoji's full name, so `:::face` finds 😀 "grinning face".
 

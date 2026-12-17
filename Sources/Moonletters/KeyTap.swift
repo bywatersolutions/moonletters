@@ -10,6 +10,7 @@ final class KeyTap {
     private let popup = PopupPanel()
     private var matches: [Match] = []
     private var selected = 0
+    private var hasMovedSelection = false
     private var tap: CFMachPort?
 
     // Marks the events we post so the tap lets them through untouched
@@ -79,6 +80,12 @@ final class KeyTap {
                 moveSelection(by: 1)
                 return true
             case kVK_Return, kVK_ANSI_KeypadEnter, kVK_Tab:
+                // With nothing typed after the trigger, these keep their usual meaning unless an emoji was chosen
+                // with the arrows, so a line that ends in the trigger, like a ":::" Markdown fence, still works
+                if tracker.query == "" && !hasMovedSelection {
+                    cancel()
+                    return false
+                }
                 insertSelection()
                 return true
             case kVK_Escape:
@@ -119,22 +126,30 @@ final class KeyTap {
         switch event {
         case .none:
             return
-        case .activated, .cancelled:
+        case .cancelled:
             hidePopup()
+        case .activated:
+            showMatches(for: "")
         case .queryChanged(let query):
-            matches = index.search(query)
-            selected = 0
-            guard !matches.isEmpty else {
-                hidePopup()
-                return
-            }
-            popup.update(matches: matches, selected: selected)
-            if !popup.isVisible {
-                // Finding the caret asks the focused app over Accessibility, which can be slow, so keep it out of the tap callback
-                DispatchQueue.main.async { [self] in
-                    guard tracker.isActive, !matches.isEmpty else { return }
-                    popup.present(near: caretRect() ?? NSRect(origin: NSEvent.mouseLocation, size: .zero))
-                }
+            showMatches(for: query)
+        }
+    }
+
+    private func showMatches(for query: String) {
+        // Right after the trigger, before any letters, offer the first few emoji to choose from with the arrows
+        matches = query.isEmpty ? Array(index.all.prefix(8)) : index.search(query)
+        selected = 0
+        hasMovedSelection = false
+        guard !matches.isEmpty else {
+            hidePopup()
+            return
+        }
+        popup.update(matches: matches, selected: selected)
+        if !popup.isVisible {
+            // Finding the caret asks the focused app over Accessibility, which can be slow, so keep it out of the tap callback
+            DispatchQueue.main.async { [self] in
+                guard tracker.isActive, !matches.isEmpty else { return }
+                popup.present(near: caretRect() ?? NSRect(origin: NSEvent.mouseLocation, size: .zero))
             }
         }
     }
@@ -150,6 +165,7 @@ final class KeyTap {
 
     private func moveSelection(by offset: Int) {
         selected = (selected + offset + matches.count) % matches.count
+        hasMovedSelection = true
         popup.update(matches: matches, selected: selected)
     }
 
