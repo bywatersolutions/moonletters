@@ -21,9 +21,22 @@ final class KeyTap {
         self.index = index
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.cancel() }
+        ) { [weak self] notification in
+            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            MainActor.assumeIsolated {
+                self?.cancel()
+                Self.exposeTextFields(of: app)
+            }
         }
+    }
+
+    // Firefox only shows other apps its text fields, and where their caret is, after an assistive app asks for
+    // its enhanced interface the way VoiceOver does. That takes it a moment, so ask as soon as it comes to the front.
+    private static func exposeTextFields(of app: NSRunningApplication?) {
+        guard let app, app.bundleIdentifier?.hasPrefix("org.mozilla.") == true else { return }
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(element, 0.25)
+        AXUIElementSetAttributeValue(element, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
     }
 
     func setTrigger(_ trigger: String) {
@@ -50,6 +63,7 @@ final class KeyTap {
         self.tap = tap
         CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
+        Self.exposeTextFields(of: NSWorkspace.shared.frontmostApplication)
     }
 
     // Returns true to swallow the event so the app underneath never sees it
