@@ -57,7 +57,7 @@ Choose **Change Trigger…** from the menu bar icon. The new trigger works right
 It's stored in the `trigger` setting, so this works too, followed by quitting Moonletters from its menu bar icon and opening it again:
 
 ```sh
-defaults write com.kylemhall.Moonletters trigger ';;'
+defaults write com.bywatersolutions.Moonletters trigger ';;'
 ```
 
 ## Emoji data
