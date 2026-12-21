@@ -63,3 +63,7 @@ defaults write com.bywatersolutions.Moonletters trigger ';;'
 ## Emoji data
 
 Shortcodes and tags come from [gemoji](https://github.com/github/gemoji) (`Resources/emoji.json`, MIT license in `Resources/GEMOJI_LICENSE`).
+
+## License
+
+Licensed under the GPLv3, see `LICENSE`.
